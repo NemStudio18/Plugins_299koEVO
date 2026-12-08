@@ -118,9 +118,11 @@ class FaqAdminController extends AdminController
             return $this->list();
         }
 
-        if (!isset($_POST['token']) || $_POST['token'] !== $this->user->token) {
-            Show::msg(Lang::get('core-invalid-token'), 'error');
-            return $this->list();
+        $questionText = trim((string) ($_POST['question'] ?? ''));
+        $answerRaw = (string) ($_POST['answer'] ?? '');
+        if ($questionText === '' || trim(strip_tags($answerRaw)) === '') {
+            Show::msg("La question et la réponse sont obligatoires.", 'error');
+            return $this->edit($_POST['id'] ?? null);
         }
 
         $faqManager = new FaqManager();
@@ -133,8 +135,8 @@ class FaqAdminController extends AdminController
             return $this->list();
         }
 
-        $question->setQuestion($_POST['question'] ?? '');
-        $question->setAnswer($this->core->callHook('beforeSaveEditor', $_POST['answer'] ?? ''));
+        $question->setQuestion($questionText);
+        $question->setAnswer($this->core->callHook('beforeSaveEditor', $answerRaw));
         $question->setCategory($_POST['category'] ?? '');
         $question->setOrder(intval($_POST['order'] ?? 0));
         $question->setActive(isset($_POST['active']) ? '1' : '0');
