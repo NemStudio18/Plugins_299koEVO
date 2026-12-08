@@ -9,7 +9,7 @@
         <input type="text" name="question" id="question" value="{{ question.getQuestion() }}" required />
         
         <label for="answer">{{ Lang.faq-admin.answer }}</label>
-        <textarea name="answer" id="answer" rows="10" class="editor" required>{% HOOK.beforeEditEditor(question.getAnswer()) %}</textarea>
+        <textarea name="answer" id="answer" rows="10" class="editor">{% HOOK.beforeEditEditor(question.getAnswer()) %}</textarea>
         
         <label for="category">{{ Lang.faq-admin.category }}</label>
         <input type="text" name="category" id="category" value="{{ question.getCategory() }}" list="categories-list" />
