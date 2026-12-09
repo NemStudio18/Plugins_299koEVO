@@ -19,7 +19,7 @@ class FaqQuestion extends JsonActiveRecord
 
     public function setId($val)
     {
-        $this->attributes['id'] = intval($val);
+        $this->attributes['id'] = is_numeric($val) ? (int) $val : (string) $val;
     }
 
     public function setQuestion($val)

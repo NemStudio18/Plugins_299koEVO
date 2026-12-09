@@ -127,8 +127,8 @@ class FaqAdminController extends AdminController
 
         $faqManager = new FaqManager();
         
-        $id = isset($_POST['id']) ? intval($_POST['id']) : null;
-        $question = $id ? $faqManager->create($id) : new FaqQuestion();
+        $id = trim((string) ($_POST['id'] ?? ''));
+        $question = $id !== '' ? $faqManager->create($id) : new FaqQuestion();
 
         if (!$question) {
             Show::msg(Lang::get('core-item-not-found'), 'error');
@@ -141,7 +141,7 @@ class FaqAdminController extends AdminController
         $question->setOrder(intval($_POST['order'] ?? 0));
         $question->setActive(isset($_POST['active']) ? '1' : '0');
 
-        if ($id) {
+        if ($id !== '') {
             $question->setId($id);
         }
 
@@ -151,8 +151,7 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
         }
 
-        header('location:' . $this->router->generate('faq-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
     }
 
     public function delete($id)
@@ -164,7 +163,8 @@ class FaqAdminController extends AdminController
             return $this->list();
         }
 
-        if (!isset($_POST['token']) || $_POST['token'] !== $this->user->token) {
+        $__csrf = $_POST['_csrf'] ?? ($_POST['csrf_token'] ?? ($_POST['token'] ?? null));
+        if (!\Core\Security\Csrf::validate($__csrf, false)) {
             Show::msg(Lang::get('core-invalid-token'), 'error');
             return $this->list();
         }
@@ -176,8 +176,7 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('faq-admin.delete-error'), 'error');
         }
 
-        header('location:' . $this->router->generate('faq-admin-list'));
-        die();
+        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
     }
 }
 
