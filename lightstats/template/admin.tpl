@@ -65,6 +65,28 @@
         width: 100%;
     }
 }
+.lightstats-dashboard,
+.lightstats-dashboard .tab-pane,
+.lightstats-dashboard .ls-tables-grid,
+.lightstats-dashboard .ls-charts-grid,
+.lightstats-dashboard .ls-card {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.lightstats-dashboard .ls-table-wrap,
+.lightstats-dashboard .ls-table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 640px) {
+    .lightstats-dashboard .ls-tables-grid,
+    .lightstats-dashboard .ls-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 
 <div class="lightstats-dashboard">

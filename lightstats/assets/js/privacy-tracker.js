@@ -474,6 +474,30 @@
             });
         }
 
+        document.addEventListener('click', (e) => {
+            const card = e.target && e.target.closest ? e.target.closest('[data-ls-item-id], [data-ls-poi-id]') : null;
+            if (!card) return;
+            const meta = getMeta(card);
+            if (!meta.itemId) return;
+            const clickPayload = JSON.stringify({
+                module: meta.mod,
+                event_type: 'impression_click',
+                page: window.location.pathname,
+                event_data: {
+                    item_id: meta.itemId,
+                    poi_id: meta.poiId ? (parseInt(meta.poiId, 10) || 0) : 0,
+                    zone: meta.zone,
+                    slot: meta.slot
+                }
+            });
+            const clickEndpoint = ENDPOINT.replace('/impressions', '/event');
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(clickEndpoint, new Blob([clickPayload], { type: 'application/json' }));
+            } else {
+                fetch(clickEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: clickPayload, keepalive: true }).catch(() => {});
+            }
+        }, { passive: true });
+
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
                 pendingTimers.forEach((timerId) => clearTimeout(timerId));
