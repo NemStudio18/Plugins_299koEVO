@@ -388,14 +388,114 @@
         } catch (e) {}
     }
 
+    // ── Active View Impressions (50 % visible >= 1s, sendBeacon groupé) ──
+    function initActiveViewImpressions() {
+        if (window.location.pathname.indexOf('/admin') === 0) {
+            return;
+        }
+        if (typeof IntersectionObserver === 'undefined') {
+            return;
+        }
+        const ENDPOINT = '/lightstats/api/impressions';
+        const MIN_RATIO = 0.5;
+        const MIN_DWELL = 1000;
+        const BATCH_LIMIT = 25;
+
+        const seenKeys = new Set();
+        const pendingTimers = new Map();
+        let queue = [];
+
+        function flushImpressions() {
+            if (queue.length === 0) return;
+            const payload = JSON.stringify({
+                path: window.location.pathname,
+                ts: Math.floor(Date.now() / 1000),
+                impressions: queue
+            });
+            queue = [];
+            if (navigator.sendBeacon) {
+                const blob = new Blob([payload], { type: 'application/json' });
+                navigator.sendBeacon(ENDPOINT, blob);
+            } else {
+                fetch(ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: payload,
+                    keepalive: true
+                }).catch(() => {});
+            }
+        }
+
+        function getMeta(el) {
+            const poiId = el.dataset.lsPoiId || '';
+            const itemId = el.dataset.lsItemId || poiId || '';
+            const zone = el.dataset.lsZone || 'unknown';
+            const slot = parseInt(el.dataset.lsSlot || '0', 10) || 0;
+            const mod = el.dataset.lsModule || (poiId ? 'poi' : 'content');
+            return { itemId, poiId, zone, slot, mod, key: `${mod}:${itemId}:${zone}:${slot}` };
+        }
+
+        function commitImpression(el, meta) {
+            pendingTimers.delete(meta.key);
+            if (seenKeys.has(meta.key)) return;
+            seenKeys.add(meta.key);
+            const entry = { item_id: meta.itemId, zone: meta.zone, slot: meta.slot, module: meta.mod };
+            if (meta.poiId) entry.poi_id = parseInt(meta.poiId, 10) || 0;
+            queue.push(entry);
+            observer.unobserve(el);
+            if (queue.length >= BATCH_LIMIT) {
+                flushImpressions();
+            }
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const el = entry.target;
+                const meta = getMeta(el);
+                if (!meta.itemId || seenKeys.has(meta.key)) return;
+                if (entry.isIntersecting && entry.intersectionRatio >= MIN_RATIO) {
+                    if (!pendingTimers.has(meta.key)) {
+                        const timerId = setTimeout(() => commitImpression(el, meta), MIN_DWELL);
+                        pendingTimers.set(meta.key, timerId);
+                    }
+                } else if (pendingTimers.has(meta.key)) {
+                    clearTimeout(pendingTimers.get(meta.key));
+                    pendingTimers.delete(meta.key);
+                }
+            });
+        }, { threshold: [MIN_RATIO] });
+
+        function observeCards(root = document) {
+            root.querySelectorAll('[data-ls-item-id], [data-ls-poi-id]').forEach((el) => {
+                const meta = getMeta(el);
+                if (meta.itemId && !seenKeys.has(meta.key)) {
+                    observer.observe(el);
+                }
+            });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                pendingTimers.forEach((timerId) => clearTimeout(timerId));
+                pendingTimers.clear();
+                flushImpressions();
+            }
+        });
+        window.addEventListener('pagehide', flushImpressions);
+        window.LightStatsImpressions = { refresh: observeCards, flush: flushImpressions };
+        observeCards();
+    }
+
     // Démarrage au chargement du DOM
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             showConsentBanner();
             certifyPageView();
+            initActiveViewImpressions();
         });
     } else {
         showConsentBanner();
         certifyPageView();
+        initActiveViewImpressions();
     }
 })();

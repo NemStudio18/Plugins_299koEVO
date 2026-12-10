@@ -19,4 +19,5 @@ $router->map('POST', '/admin/lightstats/save-config', 'LightStats\Controllers\Li
 
 // Endpoint API pour les micro-événements (Beacon JS)
 $router->map('POST', '/lightstats/api/event', 'LightStats\Controllers\LightStatsApiController#logEvent', 'lightstats-api-event');
+$router->map('POST', '/lightstats/api/impressions', 'LightStats\Controllers\LightStatsApiController#logImpressions', 'lightstats-api-impressions');
 $router->map('POST', '/api/analytics/event', 'LightStats\Controllers\LightStatsApiController#logEvent', 'api-analytics-event');

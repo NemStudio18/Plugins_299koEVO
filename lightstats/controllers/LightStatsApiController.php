@@ -3,6 +3,7 @@
 namespace LightStats\Controllers;
 
 use Core\Controllers\Controller;
+use Core\Responses\StringResponse;
 use LightStats\Lib\LightStatsAnalyticsService;
 
 defined('ROOT') or exit('Access denied!');
@@ -87,5 +88,55 @@ class LightStatsApiController extends Controller
 
         echo json_encode($responsePayload);
         exit;
+    }
+
+    /**
+     * Reçoit un lot d'impressions visibles Active View (>= 50% visible >= 1s)
+     */
+    public function logImpressions(): StringResponse
+    {
+        $raw = file_get_contents('php://input');
+        $data = json_decode((string)$raw, true);
+        if (!is_array($data)) {
+            $resp = new StringResponse();
+            $resp->setStatusCode(400)->setContentType('application/json; charset=utf-8')->setContent(json_encode(['status' => 'invalid']));
+            return $resp;
+        }
+
+        $impressions = $data['impressions'] ?? [];
+        $page = trim((string)($data['path'] ?? ($_SERVER['HTTP_REFERER'] ?? '/')));
+
+        $lsPlugin = \Core\Plugin\PluginsManager::getInstance()->getPlugin('lightstats');
+        $isCnilExempt = ($lsPlugin && $lsPlugin->getConfigVal('privacy_mode') === 'cnil_exempt');
+
+        $sessionId = '';
+        if ($isCnilExempt) {
+            $rawIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+            $ua = trim($_SERVER['HTTP_USER_AGENT'] ?? '');
+            $dailySalt = defined('ROOT') ? ROOT . date('Y-m-d') : 'lightstats_' . date('Y-m-d');
+            $dailyHash = substr(hash('sha256', $rawIp . $dailySalt), 0, 16);
+            $sessionId = substr(hash('sha256', $dailyHash . '|' . $ua), 0, 32);
+        } else {
+            $cookieSid = $_COOKIE['vb_sid'] ?? null;
+            if (is_string($cookieSid) && preg_match('/^[a-f0-9]{32}$/', $cookieSid)) {
+                $sessionId = $cookieSid;
+            } else {
+                $sessionId = bin2hex(random_bytes(16));
+            }
+        }
+
+        $cookieVid = $isCnilExempt ? null : ($_COOKIE['vb_vid'] ?? null);
+        $visitorId = (is_string($cookieVid) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i', $cookieVid))
+            ? $cookieVid
+            : null;
+
+        $res = ['status' => 'ok', 'recorded' => 0];
+        if (is_array($impressions) && !empty($impressions)) {
+            $res = LightStatsAnalyticsService::getInstance()->recordImpressionsBatch($sessionId, $visitorId, $page, $impressions);
+        }
+
+        $resp = new StringResponse();
+        $resp->setContentType('application/json; charset=utf-8')->setContent(json_encode($res));
+        return $resp;
     }
 }

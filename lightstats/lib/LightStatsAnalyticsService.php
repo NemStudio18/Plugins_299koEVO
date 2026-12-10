@@ -1269,6 +1269,179 @@ class LightStatsAnalyticsService
     }
 
     /**
+     * Enregistre un lot d'impressions visibles (Active View >= 50% pendant >= 1s) en transaction unique
+     */
+    public function recordImpressionsBatch(string $sessionId, ?string $visitorId, string $page, array $impressions): array
+    {
+        if (empty($impressions)) {
+            return ['status' => 'ok', 'recorded' => 0];
+        }
+
+        $page = self::canonicalizePage($page);
+        $now = date('Y-m-d H:i:s');
+        $batch = array_slice($impressions, 0, 50);
+        $hasEvt = $this->hasColumn('ls_events', 'event_id');
+        $recorded = 0;
+
+        try {
+            $this->db->beginTransaction();
+            if ($hasEvt) {
+                $stmt = $this->db->prepare("
+                    INSERT INTO ls_events (event_id, session_id, visitor_id, module, event_type, page, event_data, created_at)
+                    VALUES (?, ?, ?, ?, 'impression_active', ?, ?, ?)
+                ");
+            } else {
+                $stmt = $this->db->prepare("
+                    INSERT INTO ls_events (session_id, visitor_id, module, event_type, page, event_data, created_at)
+                    VALUES (?, ?, ?, 'impression_active', ?, ?, ?)
+                ");
+            }
+
+            foreach ($batch as $imp) {
+                if (!is_array($imp)) {
+                    continue;
+                }
+                $itemId = trim((string)($imp['item_id'] ?? $imp['poi_id'] ?? ''));
+                if ($itemId === '') {
+                    continue;
+                }
+                $zone = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($imp['zone'] ?? 'unknown')) ?: 'unknown';
+                $slot = max(0, (int)($imp['slot'] ?? 0));
+                $module = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($imp['module'] ?? 'content')) ?: 'content';
+
+                $payload = [
+                    'item_id' => $itemId,
+                    'zone'    => $zone,
+                    'slot'    => $slot,
+                ];
+                if (!empty($imp['poi_id'])) {
+                    $payload['poi_id'] = (int)$imp['poi_id'];
+                }
+                $json = json_encode($payload, JSON_UNESCAPED_UNICODE);
+
+                if ($hasEvt) {
+                    $eventId = 'evt_' . bin2hex(random_bytes(16));
+                    $stmt->execute([$eventId, $sessionId, $visitorId, $module, $page, $json, $now]);
+                } else {
+                    $stmt->execute([$sessionId, $visitorId, $module, $page, $json, $now]);
+                }
+                $recorded++;
+            }
+
+            $this->db->commit();
+            return ['status' => 'ok', 'recorded' => $recorded];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            error_log('[LightStatsAnalytics] Erreur recordImpressionsBatch: ' . $e->getMessage());
+            return ['status' => 'error', 'recorded' => 0];
+        }
+    }
+
+    /**
+     * Agrège les impressions visibles Active View par zone et par élément (compatible SQLite & MySQL)
+     */
+    public function getActiveImpressionsStats($dateStart = null, ?string $dateEnd = null, int $limit = 20): array
+    {
+        try {
+            [$startBound, $endBound] = $this->resolveDateBounds($dateStart, $dateEnd, 30);
+            $stmt = $this->db->prepare("
+                SELECT module, event_data
+                FROM ls_events
+                WHERE event_type = 'impression_active'
+                  AND created_at BETWEEN ? AND ?
+            ");
+            $stmt->execute([$startBound, $endBound]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $total = 0;
+            $slotSum = 0;
+            $slotCount = 0;
+            $byZone = [];
+            $byItem = [];
+
+            foreach ($rows as $row) {
+                $data = json_decode((string)($row['event_data'] ?? ''), true);
+                if (!is_array($data)) {
+                    continue;
+                }
+                $itemId = (string)($data['item_id'] ?? $data['poi_id'] ?? '');
+                if ($itemId === '') {
+                    continue;
+                }
+                $zone = (string)($data['zone'] ?? 'unknown');
+                $slot = (int)($data['slot'] ?? 0);
+                $module = (string)($row['module'] ?? 'content');
+
+                $total++;
+                if ($slot > 0) {
+                    $slotSum += $slot;
+                    $slotCount++;
+                }
+
+                if (!isset($byZone[$zone])) {
+                    $byZone[$zone] = ['zone' => $zone, 'impressions' => 0, 'slot_sum' => 0, 'slot_cnt' => 0];
+                }
+                $byZone[$zone]['impressions']++;
+                if ($slot > 0) {
+                    $byZone[$zone]['slot_sum'] += $slot;
+                    $byZone[$zone]['slot_cnt']++;
+                }
+
+                $itemKey = $module . ':' . $itemId . ':' . $zone;
+                if (!isset($byItem[$itemKey])) {
+                    $byItem[$itemKey] = [
+                        'item_id'     => $itemId,
+                        'module'      => $module,
+                        'zone'        => $zone,
+                        'impressions' => 0,
+                        'slot_sum'    => 0,
+                        'slot_cnt'    => 0,
+                    ];
+                }
+                $byItem[$itemKey]['impressions']++;
+                if ($slot > 0) {
+                    $byItem[$itemKey]['slot_sum'] += $slot;
+                    $byItem[$itemKey]['slot_cnt']++;
+                }
+            }
+
+            $zoneList = [];
+            foreach ($byZone as $z) {
+                $zoneList[] = [
+                    'zone'        => $z['zone'],
+                    'impressions' => $z['impressions'],
+                    'avg_slot'    => $z['slot_cnt'] > 0 ? round($z['slot_sum'] / $z['slot_cnt'], 1) : 0.0,
+                ];
+            }
+            usort($zoneList, fn($a, $b) => $b['impressions'] <=> $a['impressions']);
+
+            $itemList = [];
+            foreach ($byItem as $it) {
+                $itemList[] = [
+                    'item_id'     => $it['item_id'],
+                    'module'      => $it['module'],
+                    'zone'        => $it['zone'],
+                    'impressions' => $it['impressions'],
+                    'avg_slot'    => $it['slot_cnt'] > 0 ? round($it['slot_sum'] / $it['slot_cnt'], 1) : 0.0,
+                ];
+            }
+            usort($itemList, fn($a, $b) => $b['impressions'] <=> $a['impressions']);
+
+            return [
+                'total_impressions' => $total,
+                'unique_items'      => count($byItem),
+                'avg_slot'          => $slotCount > 0 ? round($slotSum / $slotCount, 1) : 0.0,
+                'by_zone'           => $zoneList,
+                'top_items'         => array_slice($itemList, 0, max(1, min(100, $limit))),
+            ];
+        } catch (\Throwable $e) {
+            return ['total_impressions' => 0, 'unique_items' => 0, 'avg_slot' => 0.0, 'by_zone' => [], 'top_items' => []];
+        }
+    }
+
+    /**
      * Formatage lisible d'une durée en secondes
      */
     public static function formatDurationStatic(int $seconds): string
