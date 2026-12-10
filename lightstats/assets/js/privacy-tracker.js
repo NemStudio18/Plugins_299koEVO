@@ -482,6 +482,7 @@
             }
         });
         window.addEventListener('pagehide', flushImpressions);
+        document.addEventListener('htmx:afterSwap', () => observeCards());
         window.LightStatsImpressions = { refresh: observeCards, flush: flushImpressions };
         observeCards();
     }
