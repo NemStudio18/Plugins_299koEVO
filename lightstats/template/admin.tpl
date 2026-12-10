@@ -1179,6 +1179,67 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+    // Tri interactif de toutes les colonnes des tableaux .ls-table
+    document.querySelectorAll('table.ls-table').forEach((table) => {
+        const thead = table.querySelector('thead');
+        const tbody = table.querySelector('tbody');
+        if (!thead || !tbody) return;
+
+        const headers = Array.from(thead.querySelectorAll('th'));
+        headers.forEach((th, colIdx) => {
+            th.style.cursor = 'pointer';
+            th.style.userSelect = 'none';
+            th.title = 'Cliquer pour trier cette colonne';
+
+            const indicator = document.createElement('span');
+            indicator.className = 'ls-sort-indicator';
+            indicator.textContent = ' ↕';
+            indicator.style.opacity = '0.45';
+            indicator.style.fontSize = '0.8em';
+            th.appendChild(indicator);
+
+            th.addEventListener('click', () => {
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                if (rows.length <= 1 && rows[0] && rows[0].querySelector('td[colspan]')) return;
+
+                const currentDir = th.dataset.sortDir === 'desc' ? 'asc' : 'desc';
+                headers.forEach((h) => {
+                    h.dataset.sortDir = '';
+                    const ind = h.querySelector('.ls-sort-indicator');
+                    if (ind) { ind.textContent = ' ↕'; ind.style.opacity = '0.45'; }
+                });
+                th.dataset.sortDir = currentDir;
+                indicator.textContent = currentDir === 'asc' ? ' ↑' : ' ↓';
+                indicator.style.opacity = '1';
+
+                const getVal = (tr) => {
+                    const td = tr.children[colIdx];
+                    if (!td) return '';
+                    const raw = (td.dataset.sortVal !== undefined ? td.dataset.sortVal : td.textContent || '').trim();
+                    const numClean = raw.replace(/\s+/g, '').replace('%', '').replace(',', '.');
+                    if (numClean !== '' && !isNaN(Number(numClean))) {
+                        return Number(numClean);
+                    }
+                    return raw.toLowerCase();
+                };
+
+                rows.sort((a, b) => {
+                    const va = getVal(a);
+                    const vb = getVal(b);
+                    if (typeof va === 'number' && typeof vb === 'number') {
+                        return currentDir === 'asc' ? va - vb : vb - va;
+                    }
+                    const sa = String(va);
+                    const sb = String(vb);
+                    return currentDir === 'asc'
+                        ? sa.localeCompare(sb, 'fr', { numeric: true })
+                        : sb.localeCompare(sa, 'fr', { numeric: true });
+                });
+
+                rows.forEach((r) => tbody.appendChild(r));
+            });
+        });
+    });
 });
 
 // Raccourcis de sélection de date
