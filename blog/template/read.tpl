@@ -71,7 +71,7 @@
 	</section>
 	{% IF afterArticleHtml %}
 		<section class="blog-after-article-hook">
-			{{ afterArticleHtml }}
+			{{ afterArticleHtml | raw }}
 		</section>
 	{% ENDIF %}
 	{% IF runPlugin.getConfigVal("displayAuthor") %}
