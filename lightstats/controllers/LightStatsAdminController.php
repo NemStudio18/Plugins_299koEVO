@@ -32,7 +32,7 @@ class LightStatsAdminController extends AdminController
         ];
         $requestedTab = $_GET['tab'] ?? $_POST['tab'] ?? 'public';
         $activeTab = $tabAliases[$requestedTab] ?? $requestedTab;
-        if (!in_array($activeTab, ['public', 'journeys', 'technical', 'raw'], true)) {
+        if (!in_array($activeTab, ['public', 'journeys', 'technical', 'raw', 'impressions'], true)) {
             $activeTab = 'public';
         }
 
@@ -327,6 +327,8 @@ class LightStatsAdminController extends AdminController
         $tpl->set('hourlyChartLabels', $hourlyChartLabels);
         $tpl->set('hourlyChartVisitors', $hourlyChartVisitors);
         $tpl->set('hourlyChartPages', $hourlyChartPages);
+        $activeImpressions = $analyticsService->getActiveImpressionsStats($browserDateStart, $browserDateEnd, 30);
+        $tpl->set('activeImpressions', $activeImpressions);
         $tpl->set('kpis', $kpis);
         $tpl->set('currentPage', $currentPage);
         $tpl->set('totalPages', $totalPages);

@@ -168,6 +168,8 @@ class BlogAdminPostsController extends AdminController
         }
         $news->setImg($imgInput);
         $news->setCommentsOff(isset($_POST['commentsOff']) ? 1 : 0);
+        $news->setLat($_POST['lat'] ?? null);
+        $news->setLon($_POST['lon'] ?? null);
         $allowedGroups = $_POST['allowedGroups'] ?? [];
         if (is_array($allowedGroups)) {
             $news->setAllowedGroups($allowedGroups);

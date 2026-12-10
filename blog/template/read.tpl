@@ -69,6 +69,11 @@
 			</button>
 		</div>
 	</section>
+	{% IF afterArticleHtml %}
+		<section class="blog-after-article-hook">
+			{{ afterArticleHtml }}
+		</section>
+	{% ENDIF %}
 	{% IF runPlugin.getConfigVal("displayAuthor") %}
 		<footer>
 			<div class='blog-author'>

@@ -147,6 +147,10 @@
             <i class="fa-solid fa-list-ul"></i> 4. Journaux Détaillés
             <span class="ls-tab-count">{{totalItems}}</span>
         </button>
+        <button type="button" class="ls-tab-button {% IF activeTab == 'impressions' %}active{% ENDIF %}" data-tab="impressions">
+            <i class="fa-solid fa-eye"></i> 5. Impressions Active View
+            <span class="ls-tab-count">{{activeImpressions.total_impressions}}</span>
+        </button>
     </nav>
 
 
@@ -777,6 +781,106 @@
                 </div>
             </div>
             {% ENDIF %}
+        </section>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 5 : IMPRESSIONS ACTIVE VIEW (50% VISIBLE >= 1S)                -->
+    <!-- ===================================================================== -->
+    <div id="tab-impressions" class="tab-pane" style="{% IF activeTab != 'impressions' %}display: none;{% ENDIF %}">
+
+        <section class="ls-kpi-grid" style="margin-bottom: 1.5rem;">
+            <article class="ls-kpi-card indigo">
+                <div class="ls-kpi-header">
+                    <span class="ls-kpi-label">Impressions Active View</span>
+                    <span class="ls-kpi-badge indigo"><i class="fa-solid fa-eye"></i> &ge;50% / 1s</span>
+                </div>
+                <div class="ls-kpi-value">{{activeImpressions.total_impressions}}</div>
+                <div class="ls-kpi-subtext">Affichages réellement vus à l'écran</div>
+            </article>
+            <article class="ls-kpi-card emerald">
+                <div class="ls-kpi-header">
+                    <span class="ls-kpi-label">Éléments Uniques</span>
+                    <span class="ls-kpi-badge emerald"><i class="fa-solid fa-layer-group"></i> Contenus</span>
+                </div>
+                <div class="ls-kpi-value">{{activeImpressions.unique_items}}</div>
+                <div class="ls-kpi-subtext">Couples élément / zone distincts</div>
+            </article>
+            <article class="ls-kpi-card amber">
+                <div class="ls-kpi-header">
+                    <span class="ls-kpi-label">Position Moyenne (Slot)</span>
+                    <span class="ls-kpi-badge amber"><i class="fa-solid fa-list-ol"></i> Rang</span>
+                </div>
+                <div class="ls-kpi-value">{{activeImpressions.avg_slot}}</div>
+                <div class="ls-kpi-subtext">Position moyenne d'exposition</div>
+            </article>
+        </section>
+
+        <section class="ls-tables-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem;">
+            <article class="ls-card">
+                <div class="ls-card-header">
+                    <h3><i class="fa-solid fa-table-cells-large"></i> Impressions par Zone</h3>
+                </div>
+                <div class="ls-table-responsive">
+                    <table class="ls-table">
+                        <thead>
+                            <tr>
+                                <th>Zone</th>
+                                <th>Impressions</th>
+                                <th>Slot moyen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% IF activeImpressions.by_zone %}
+                                {% FOR z IN activeImpressions.by_zone %}
+                                <tr>
+                                    <td><code>{{z.zone}}</code></td>
+                                    <td><strong>{{z.impressions}}</strong></td>
+                                    <td>{{z.avg_slot}}</td>
+                                </tr>
+                                {% ENDFOR %}
+                            {% ELSE %}
+                                <tr><td colspan="3" style="text-align: center; color: var(--ls-slate-400); padding: 1.5rem;">Aucune impression Active View enregistrée sur cette période.</td></tr>
+                            {% ENDIF %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="ls-card">
+                <div class="ls-card-header">
+                    <h3><i class="fa-solid fa-trophy"></i> Top Éléments Affichés</h3>
+                </div>
+                <div class="ls-table-responsive">
+                    <table class="ls-table">
+                        <thead>
+                            <tr>
+                                <th>Élément</th>
+                                <th>Module</th>
+                                <th>Zone</th>
+                                <th>Impressions</th>
+                                <th>Pos. moy.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% IF activeImpressions.top_items %}
+                                {% FOR it IN activeImpressions.top_items %}
+                                <tr>
+                                    <td><strong>{{it.item_id}}</strong></td>
+                                    <td><span class="badge badge-secondary">{{it.module}}</span></td>
+                                    <td><code>{{it.zone}}</code></td>
+                                    <td><strong>{{it.impressions}}</strong></td>
+                                    <td>{{it.avg_slot}}</td>
+                                </tr>
+                                {% ENDFOR %}
+                            {% ELSE %}
+                                <tr><td colspan="5" style="text-align: center; color: var(--ls-slate-400); padding: 1.5rem;">Aucune donnée sur cette période.</td></tr>
+                            {% ENDIF %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
         </section>
 
     </div>

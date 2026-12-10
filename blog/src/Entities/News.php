@@ -22,6 +22,8 @@ class News
     private $draft;
     private $img;
     private $commentsOff;
+    private ?float $lat = null;
+    private ?float $lon = null;
     private array $allowedGroups = [];
 
     private ContentParser $parser;
@@ -47,6 +49,8 @@ class News
             $this->draft = $val['draft'] ?? '1';
             $this->img = (isset($val['img']) ? $val['img'] : '');
             $this->commentsOff = (isset($val['commentsOff']) ? $val['commentsOff'] : 0);
+            $this->lat = (isset($val['lat']) && $val['lat'] !== '' && $val['lat'] !== null) ? (float)$val['lat'] : null;
+            $this->lon = (isset($val['lon']) && $val['lon'] !== '' && $val['lon'] !== null) ? (float)$val['lon'] : null;
             $this->categories = $val['categories'] ?? [];
             $this->allowedGroups = is_array($val['allowedGroups'] ?? null) ? $val['allowedGroups'] : [];
         }
@@ -307,6 +311,28 @@ class News
     public function getCommentsOff()
     {
         return $this->commentsOff;
+    }
+
+    public function getLat(): ?float
+    {
+        return $this->lat;
+    }
+
+    public function getLon(): ?float
+    {
+        return $this->lon;
+    }
+
+    public function setLat($val): void
+    {
+        $v = is_string($val) ? trim($val) : $val;
+        $this->lat = ($v !== null && $v !== '' && is_numeric($v)) ? (float)$v : null;
+    }
+
+    public function setLon($val): void
+    {
+        $v = is_string($val) ? trim($val) : $val;
+        $this->lon = ($v !== null && $v !== '' && is_numeric($v)) ? (float)$v : null;
     }
 
     public function getAllowedGroups(): array

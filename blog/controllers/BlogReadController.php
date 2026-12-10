@@ -154,6 +154,14 @@ class BlogReadController extends PublicController
         $tpl->set('likes_count', $likesCount);
         $tpl->set('is_liked', $isLiked);
 
+        $afterArticleRes = $this->core->callHook('blog:after-article', [
+            'html' => '',
+            'item' => $item,
+            'lat'  => $item->getLat(),
+            'lon'  => $item->getLon(),
+        ]);
+        $tpl->set('afterArticleHtml', is_array($afterArticleRes) ? (string)($afterArticleRes['html'] ?? '') : '');
+
         $response->addTemplate($tpl);
         return $response;
 

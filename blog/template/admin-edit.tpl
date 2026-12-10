@@ -114,6 +114,24 @@
                         {% endfor %}
                     </div>
                 </div>
+
+                <div class="mt-medium" style="border-top: 1px solid var(--mu-border-color, #e2e8f0); padding-top: 1rem; margin-top: 1.5rem;">
+                    <h4><i class="fa-solid fa-location-dot"></i> Géolocalisation optionnelle</h4>
+                    <p class="font-small color-muted" style="margin-bottom: 0.75rem;">
+                        Coordonnées GPS optionnelles du lieu associé à l'article (utilisées par les extensions compatibles pour afficher des contenus à proximité).
+                    </p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div>
+                            <label for="blog_lat">Latitude</label>
+                            <input type="number" step="any" name="lat" id="blog_lat" value="{{ news.getLat() }}" placeholder="ex: 47.0810" />
+                        </div>
+                        <div>
+                            <label for="blog_lon">Longitude</label>
+                            <input type="number" step="any" name="lon" id="blog_lon" value="{{ news.getLon() }}" placeholder="ex: 2.3988" />
+                        </div>
+                    </div>
+                </div>
+                </div>
             </li>
             <li class='tab'>
                 <h4>{{Lang.blog-featured-img}}</h4>

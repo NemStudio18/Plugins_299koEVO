@@ -245,6 +245,8 @@ class NewsManager
                 'draft' => $v->getDraft(),
                 'img' => $v->getImg(),
                 'commentsOff' => $v->getCommentsOff(),
+                'lat' => $v->getLat(),
+                'lon' => $v->getLon(),
                 'allowedGroups' => $v->getAllowedGroups(),
             );
         }
