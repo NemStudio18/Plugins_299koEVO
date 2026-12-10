@@ -327,7 +327,7 @@ class LightStatsAdminController extends AdminController
         $tpl->set('hourlyChartLabels', $hourlyChartLabels);
         $tpl->set('hourlyChartVisitors', $hourlyChartVisitors);
         $tpl->set('hourlyChartPages', $hourlyChartPages);
-        $activeImpressions = $analyticsService->getActiveImpressionsStats($browserDateStart, $browserDateEnd, 30);
+        $activeImpressions = $analytics->getActiveImpressionsStats($browserDateStart, $browserDateEnd, 30);
         $tpl->set('activeImpressions', $activeImpressions);
         $tpl->set('kpis', $kpis);
         $tpl->set('currentPage', $currentPage);
