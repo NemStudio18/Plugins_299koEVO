@@ -237,6 +237,7 @@ class NewsManager
                 'name' => $v->getName(),
                 'content' => $v->getContent(),
                 'intro' => $v->getIntro(),
+                'seoTitle' => $v->getSEOTitle(),
                 'seoDesc' => $v->getSEODesc(),
                 'date' => $v->getDate(),
                 'created_at' => $v->getCreatedAt(),

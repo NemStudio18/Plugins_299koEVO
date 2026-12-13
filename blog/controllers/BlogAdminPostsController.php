@@ -129,6 +129,7 @@ class BlogAdminPostsController extends AdminController
         $news->setName($_REQUEST['name']);
         $news->setContent($contentEditor->getPostContent());
         $news->setIntro($this->core->callHook('beforeSaveEditor', htmlspecialchars($_REQUEST['intro'])));
+        $news->setSEOTitle((string)($_REQUEST['seoTitle'] ?? ''));
         $news->setSEODesc($_REQUEST['seoDesc']);
         $wasDraft = $news->isDraft();
         $previousPublishedAt = (string) $news->getPublishedAt();

@@ -64,6 +64,10 @@ class BlogReadController extends PublicController
         // Traitements divers : métas, fil d'ariane...
         $response = new PublicResponse();
         $response->setTitle($item->getName());
+        if ($item->getSEOTitle() !== '') {
+            $this->core->setTitleTag($item->getSEOTitle());
+        }
+        $response->hidePageTitle(true);
         
         // Injecter la description courte de l'article dans le hero (siteDesc)
         $this->core->setConfigVal('siteDesc', $item->getSEODesc());
@@ -250,8 +254,9 @@ class BlogReadController extends PublicController
         $this->core->addMeta('<meta property="og:url" content="' . $currentUrl . '" />');
         $this->core->addMeta('<meta property="twitter:url" content="' . $currentUrl . '" />');
         $this->core->addMeta('<meta property="og:type" content="article" />');
-        $this->core->addMeta('<meta property="og:title" content="' . htmlspecialchars($item->getName(), ENT_QUOTES, 'UTF-8') . '" />');
-        $this->core->addMeta('<meta name="twitter:title" content="' . htmlspecialchars($item->getName(), ENT_QUOTES, 'UTF-8') . '" />');
+        $metaTitle = $item->getSEOTitle() !== '' ? $item->getSEOTitle() : $item->getName();
+        $this->core->addMeta('<meta property="og:title" content="' . htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8') . '" />');
+        $this->core->addMeta('<meta name="twitter:title" content="' . htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8') . '" />');
         $this->core->addMeta('<meta property="og:description" content="' . htmlspecialchars($item->getSEODesc(), ENT_QUOTES, 'UTF-8') . '" />');
         $this->core->addMeta('<meta name="twitter:description" content="' . htmlspecialchars($item->getSEODesc(), ENT_QUOTES, 'UTF-8') . '" />');
         $this->core->addMeta('<meta name="twitter:card" content="summary_large_image" />');
