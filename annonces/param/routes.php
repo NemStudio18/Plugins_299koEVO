@@ -26,6 +26,7 @@ $router->map('POST', '/admin/annonces/save[/?]', 'Annonces\\Controllers\\Annonce
 $router->map('GET', '/admin/annonces/delete/[a:id]/[a:token][/?]', 'Annonces\\Controllers\\AnnoncesAdminController#delete', 'admin-annonces-delete');
 $router->map('POST', '/admin/annonces/moderate/[a:id][/?]', 'Annonces\\Controllers\\AnnoncesAdminController#moderate', 'admin-annonces-moderate');
 $router->map('POST', '/admin/annonces/reservation/[a:id]/status[/?]', 'Annonces\\Controllers\\AnnoncesAdminController#updateReservationStatus', 'admin-annonces-reservation-status');
+$router->map('POST', '/admin/annonces/reservation/[a:id]/delete-with-annonce[/?]', 'Annonces\\Controllers\\AnnoncesAdminController#deleteReservationWithAnnonce', 'admin-annonces-reservation-delete-both');
 $router->map('GET', '/admin/annonces/reservation/delete/[a:id]/[a:token][/?]', 'Annonces\\Controllers\\AnnoncesAdminController#deleteReservation', 'admin-annonces-reservation-delete');
 $router->map('POST', '/admin/annonces/saveConf[/?]', 'Annonces\\Controllers\\AnnoncesAdminController#saveConf', 'admin-annonces-save-config');
 

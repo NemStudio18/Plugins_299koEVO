@@ -18,9 +18,9 @@ $router->map('POST', '/faq/ask', 'FaqController#ask', 'faq-ask');
 
 // Admin
 $router->map('GET', '/admin/faq[/?]', 'FaqAdminController#list', 'faq-admin-list');
-$router->map('GET', '/admin/faq/edit/[i:id]?', 'FaqAdminController#edit', 'faq-admin-edit');
+$router->map('GET', '/admin/faq/edit/[a:id]?', 'FaqAdminController#edit', 'faq-admin-edit');
 $router->map('POST', '/admin/faq/save', 'FaqAdminController#save', 'faq-admin-save');
-$router->map('POST', '/admin/faq/delete/[i:id]', 'FaqAdminController#delete', 'faq-admin-delete');
+$router->map('POST', '/admin/faq/delete/[a:id]', 'FaqAdminController#delete', 'faq-admin-delete');
 
 
 

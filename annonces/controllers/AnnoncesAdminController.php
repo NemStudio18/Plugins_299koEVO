@@ -69,6 +69,7 @@ class AnnoncesAdminController extends AdminController
                 'created_at'        => (string) ($res->attributes['created_at'] ?? ''),
                 'status_url'        => $this->router->generate('admin-annonces-reservation-status', ['id' => $res->getId()]),
                 'delete_url'        => $this->router->generate('admin-annonces-reservation-delete', ['id' => $res->getId(), 'token' => $this->user->token]),
+                'delete_both_url'   => $this->router->generate('admin-annonces-reservation-delete-both', ['id' => $res->getId()]),
             ];
         }
 
@@ -378,6 +379,44 @@ class AnnoncesAdminController extends AdminController
             $res->delete();
             Show::msg('Réservation supprimée.', 'success');
         }
+        $this->core->redirect($this->router->generate('admin-annonces-home') . '?tab=reservations');
+        return null;
+    }
+
+    public function deleteReservationWithAnnonce(string $id)
+    {
+        if (!$this->checkAdminAccess()) {
+            return null;
+        }
+        if ($this->user->token !== ($_POST['token'] ?? '') && !Csrf::validate($_POST['_csrf'] ?? null, false)) {
+            Show::msg(Lang::get('core-not-authorized') ?: 'Action non autorisée.', 'error');
+            $this->core->redirect($this->router->generate('admin-annonces-home') . '?tab=reservations');
+            return null;
+        }
+
+        $res = AnnonceReservation::findPK($id);
+        if ($res === null) {
+            Show::msg('Réservation introuvable.', 'error');
+            $this->core->redirect($this->router->generate('admin-annonces-home') . '?tab=reservations');
+            return null;
+        }
+
+        $aid = (string) ($res->attributes['annonce_id'] ?? '');
+        $res->delete();
+
+        if ($aid !== '') {
+            // Supprimer les autres réservations liées à cette annonce
+            $otherRes = AnnonceReservation::queryBuilder()->where('annonce_id', '=', $aid)->get();
+            foreach ($otherRes as $r) {
+                $r->delete();
+            }
+            $annonce = Annonce::findPK($aid);
+            if ($annonce !== null) {
+                $annonce->delete();
+            }
+        }
+
+        Show::msg('Vente finalisée : réservation(s) et annonce supprimées.', 'success');
         $this->core->redirect($this->router->generate('admin-annonces-home') . '?tab=reservations');
         return null;
     }

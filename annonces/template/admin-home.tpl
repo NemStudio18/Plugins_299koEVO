@@ -202,7 +202,14 @@
                                                 </button>
                                             {% endif %}
                                         </form>
-                                        <a href="{{res.delete_url}}" class="button small alert" onclick="return confirm('Supprimer cette demande ?');" title="Supprimer"><i class="fa-solid fa-trash"></i></a>
+                                        <a href="{{res.delete_url}}" class="button small alert" onclick="return confirm('Supprimer uniquement cette demande de réservation ?');" title="Supprimer uniquement la réservation"><i class="fa-solid fa-trash"></i></a>
+                                        <form method="post" action="{{res.delete_both_url}}" onsubmit="return confirm('Vente effectuée : supprimer cette réservation ET l\'annonce associée ?');" style="display: inline;">
+                                            <input type="hidden" name="token" value="{{token}}" />
+                                            <input type="hidden" name="_csrf" value="{{_csrfToken}}" />
+                                            <button type="submit" class="button small alert" title="Vente terminée : supprimer la réservation et l'annonce en une fois">
+                                                <i class="fa-solid fa-trash-can"></i> Vendu &amp; tout supprimer
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             {% endfor %}
