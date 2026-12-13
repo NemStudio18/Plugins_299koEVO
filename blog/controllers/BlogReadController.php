@@ -63,10 +63,9 @@ class BlogReadController extends PublicController
 
         // Traitements divers : métas, fil d'ariane...
         $response = new PublicResponse();
-        $response->setTitle($item->getName());
-        if ($item->getSEOTitle() !== '') {
-            $this->core->setTitleTag($item->getSEOTitle());
-        }
+        $seoTitle = $item->getSEOTitle() !== '' ? $item->getSEOTitle() : $item->getName();
+        $response->setTitle($seoTitle);
+        $this->core->setTitleTag($seoTitle);
         $response->hidePageTitle(true);
         
         // Injecter la description courte de l'article dans le hero (siteDesc)
