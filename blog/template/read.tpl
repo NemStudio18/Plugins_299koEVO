@@ -34,6 +34,11 @@
 </header>
 
 <article class="blog-article-editorial blog-article-editorial-card">
+	{% IF isDraft %}
+		<div class="alert alert-warning" style="margin-bottom: 1.25rem;">
+			<i class="fa-solid fa-pen-ruler"></i> <strong>Mode Brouillon :</strong> Cet article est masqué aux visiteurs publics (aperçu administrateur uniquement).
+		</div>
+	{% ENDIF %}
 	{% IF isScheduled %}
 		<div class="alert alert-warning" style="margin-bottom: 1.25rem;">
 			<i class="fa-solid fa-clock"></i> <strong>Publication programmée :</strong> Cet article reste masqué aux visiteurs et sera automatiquement publié le {{ item.getReadablePublishedDate() }}.
