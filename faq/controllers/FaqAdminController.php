@@ -73,7 +73,7 @@ class FaqAdminController extends AdminController
             return $this->list();
         }
         $faqManager = new FaqManager();
-        $question = $id ? $faqManager->create($id) : new FaqQuestion();
+        $question = ($id !== null && $id !== '') ? $faqManager->create($id) : new FaqQuestion();
 
         if (!$question) {
             Show::msg(Lang::get('core-item-not-found'), 'error');
@@ -151,7 +151,8 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('core-changes-not-saved'), 'error');
         }
 
-        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
+        $this->core->redirect($this->router->generate('faq-admin-list'));
+        return $this->list();
     }
 
     public function delete($id)
@@ -176,7 +177,8 @@ class FaqAdminController extends AdminController
             Show::msg(Lang::get('faq-admin.delete-error'), 'error');
         }
 
-        return new \Core\Responses\RedirectResponse($this->router->generate('faq-admin-list'));
+        $this->core->redirect($this->router->generate('faq-admin-list'));
+        return $this->list();
     }
 }
 

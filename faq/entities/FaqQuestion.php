@@ -74,7 +74,7 @@ class FaqQuestion extends JsonActiveRecord
 
     public function getId()
     {
-        return isset($this->attributes['id']) ? (int)$this->attributes['id'] : null;
+        return $this->attributes['id'] ?? null;
     }
 
     public function getQuestion()
