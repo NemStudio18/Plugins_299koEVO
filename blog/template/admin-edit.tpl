@@ -34,6 +34,10 @@
             </li>
             <li class="tab">
                 <div class='form'>
+                    <p style="margin-bottom: 1rem;">
+                        <label for="seoTitle">Titre SEO (balise &lt;title&gt;, optionnel)</label>
+                        <input type="text" name="seoTitle" id="seoTitle" value="{{news.getSEOTitle()}}" placeholder="Laisser vide pour utiliser le titre de l'article" />
+                    </p>
                     <label for="seoDesc">{{Lang.blog-seo-content}}</label>
                     <div class='tooltip'>
                         <span id='seoDescDesc'>{{Lang.blog-seo-content-tooltip}}</span>

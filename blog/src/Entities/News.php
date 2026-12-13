@@ -19,6 +19,7 @@ class News
     private $content = '';
     private $intro;
     private $seoDesc;
+    private $seoTitle = '';
     private $draft;
     private $img;
     private $commentsOff;
@@ -42,6 +43,7 @@ class News
             $this->content = (string)($val['content'] ?? '');
             $this->intro = $val['intro'] ?? '';
             $this->seoDesc = $val['seoDesc'] ?? '';
+            $this->seoTitle = $val['seoTitle'] ?? '';
             $this->created_at = $val['created_at'] ?? ($val['date'] ?? null);
             $this->published_at = $val['published_at'] ?? ($val['date'] ?? null);
             $this->updated_at = $val['updated_at'] ?? null;
@@ -81,6 +83,11 @@ class News
     public function setSEODesc($val)
     {
         $this->seoDesc = trim($val);
+    }
+
+    public function setSEOTitle($val)
+    {
+        $this->seoTitle = trim((string)$val);
     }
 
     public function setDate($val)
@@ -223,6 +230,11 @@ class News
     public function getSEODesc()
     {
         return ($this->seoDesc === '' ? false : $this->seoDesc);
+    }
+
+    public function getSEOTitle(): string
+    {
+        return (string)$this->seoTitle;
     }
 
     public function getDate()
